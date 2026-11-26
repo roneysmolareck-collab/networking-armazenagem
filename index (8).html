@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Networking Armazenagem 2027</title>
+<style>
+  :root{--bg1:#0b2718;--bg2:#17492f;--ac:#39b54a;--txt:#fff;--muted:#bcd6c4;--surface:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+    --dado:#43c05a;--dica:#5bc8f7;--curio:#28c6a8;--mito:#ffd36b;--causo:#ff9e5e;--corn:#e0b63a;--soy:#89a84a;
+    --e1:#43c05a;--e2:#28c6a8;--e3:#e6bd45;--e4:#a9d079;--e5:#d9ecdb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg1);color:var(--txt);overflow-x:hidden}
+  .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;
+    padding:72px 22px;position:relative;background:linear-gradient(165deg,var(--bg1),#0c2a1c)}
+  .slide:nth-child(even){background:linear-gradient(165deg,#0c2a1c,#123c28)}
+  .inner{max-width:920px;margin:0 auto;width:100%}
+  .phase{position:absolute;top:26px;left:26px;font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--muted)}
+  .phase b{color:var(--ac)}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .in .reveal{opacity:1;transform:none}
+  .kick{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--ac);margin-bottom:12px}
+  h2{font-size:clamp(26px,5vw,44px);font-weight:800;text-transform:uppercase;line-height:1.04;margin-bottom:14px}
+  p.lead{font-size:clamp(15px,2.3vw,19px);color:var(--muted);line-height:1.55;max-width:60ch}
+  .divider{height:4px;width:60px;background:var(--ac);border-radius:4px;margin:18px 0}
+
+  .hero{align-items:center;text-align:center;overflow:hidden}
+  .stage{position:relative;width:min(360px,70vw);height:min(360px,70vw);margin-bottom:12px}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .silo{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+  .node{fill:var(--ac);opacity:.2;animation:pulse 2.4s ease-in-out infinite}
+  .node:nth-child(2){animation-delay:.3s}.node:nth-child(3){animation-delay:.6s}.node:nth-child(4){animation-delay:.9s}.node:nth-child(5){animation-delay:1.2s}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+  .trace{fill:none;stroke:var(--ac);stroke-width:4;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 3s ease forwards .4s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .grain{position:absolute;top:-8%;animation:fall linear infinite}
+  @keyframes fall{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(440px) rotate(260deg)}}
+  .brand{font-weight:800;letter-spacing:.16em;font-size:clamp(24px,6vw,44px);text-transform:uppercase;margin-top:6px}
+  .brandsub{color:var(--ac);letter-spacing:.34em;font-weight:600;font-size:clamp(12px,2.6vw,16px);margin-top:4px}
+  .tag{color:var(--muted);margin-top:16px;font-size:clamp(14px,2.4vw,18px);max-width:30ch}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:9px 16px;border-radius:999px;color:#0b2718}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media(max-width:620px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 18px}
+  .card b{display:block;font-size:16px;margin-bottom:4px}
+  .card span{font-size:13.5px;color:var(--muted);line-height:1.4}
+
+  .ringsec{text-align:center}
+  .ringbox{max-width:540px;margin:14px auto 0}
+  .ringbox svg{width:100%;height:auto;overflow:visible}
+  .kernel{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.3,1.4)}
+  .rdot{opacity:0;transition:opacity .5s ease}
+  .in .kernel,.in .rdot{opacity:1;transform:none}
+  .ringlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+  .lg{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+  .lg i{width:10px;height:18px;border-radius:40% 40% 50% 50%;display:inline-block}
+
+  .viewer{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .vcard{width:min(300px,76vw)}
+  .vcard svg{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+  .vmeta{font-size:13px;color:var(--muted);letter-spacing:.03em;text-align:center}
+  .vmeta b{color:var(--ac);font-weight:800}
+  .vnav{display:flex;align-items:center;gap:16px}
+  .vbtn{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .vbtn:hover{border-color:var(--ac);background:rgba(57,181,74,.14)}
+  .vcount{font-family:ui-monospace,monospace;font-size:14px;color:var(--muted);min-width:64px;text-align:center}
+
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media(max-width:620px){.links{grid-template-columns:1fr}}
+  a.link{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 18px;text-decoration:none;color:var(--txt);transition:.2s}
+  a.link:hover{border-color:var(--ac);transform:translateY(-3px);background:rgba(57,181,74,.1)}
+  a.link b{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin-bottom:4px}
+  a.link b::after{content:'\2197';color:var(--ac);font-weight:800}
+  a.link span{font-size:13.5px;color:var(--muted);line-height:1.4}
+
+  .cta{text-align:center}
+  .cta .line{height:4px;width:60px;background:var(--ac);border-radius:4px;margin:18px auto}
+
+  .dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:30}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);border:none;cursor:pointer;padding:0;transition:.2s}
+  .dot.on{background:var(--ac);transform:scale(1.25)}
+  .hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:30;opacity:.75;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="hint">role ou use as setas →</div>
+
+<section class="slide hero in">
+  <div class="phase">NETWORKING ARMAZENAGEM</div>
+  <div class="inner" style="display:flex;flex-direction:column;align-items:center">
+    <div class="stage">
+      <svg viewBox="0 0 440 440" aria-hidden="true">
+        <g class="silo">
+          <path d="M96 150 L130 110 L164 150"/><path d="M100 150 V300 H160 V150"/>
+          <line x1="100" y1="178" x2="160" y2="178"/><line x1="100" y1="208" x2="160" y2="208"/><line x1="100" y1="238" x2="160" y2="238"/><line x1="100" y1="268" x2="160" y2="268"/>
+          <path d="M172 158 L214 114 L256 158"/><path d="M178 158 V300 H250 V158"/>
+          <line x1="178" y1="188" x2="250" y2="188"/><line x1="178" y1="220" x2="250" y2="220"/><line x1="178" y1="252" x2="250" y2="252"/><line x1="178" y1="284" x2="250" y2="284"/>
+          <path d="M88 104 H268 M88 120 H268"/>
+          <path d="M100 104 L120 120 L140 104 L160 120 L180 104 L200 120 L220 104 L240 120 L260 104"/>
+          <path d="M96 300 H258"/>
+        </g>
+        <path class="trace" d="M250 210 H286 V182 H318 M286 210 V244 H316 M250 262 H300 V292 H330"/>
+        <circle class="node" cx="318" cy="182" r="7"/><circle class="node" cx="316" cy="244" r="7"/><circle class="node" cx="330" cy="292" r="7"/><circle class="node" cx="300" cy="210" r="7"/><circle class="node" cx="300" cy="262" r="7"/>
+      </svg>
+      <div id="grains"></div>
+    </div>
+    <div class="brand">Networking Armazenagem</div>
+    <div class="brandsub">Pós-colheita · Projeto 2027</div>
+    <p class="tag">A apresentação, em fases. Avance no seu tempo.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="phase">FASE <b>01</b> · O QUE É</div>
+  <div class="inner reveal">
+    <div class="kick">O que é</div>
+    <h2>Pós-colheita que vira ponto de encontro</h2>
+    <div class="divider"></div>
+    <p class="lead">Um card por semana sobre armazenagem, numa marca neutra. Não vende equipamento: entrega informação útil, constrói autoridade e engaja quem vive o armazém — no momento certo da safra.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="phase">FASE <b>02</b> · FORMATO</div>
+  <div class="inner reveal">
+    <div class="kick">Como funciona</div>
+    <h2>Cinco rubricas que giram</h2>
+    <p class="lead">Um selo fixo por semana dá ritmo. O grupo já sabe o que vem.</p>
+    <div class="chips">
+      <span class="chip" style="background:var(--dado)">Dado da Semana</span>
+      <span class="chip" style="background:var(--dica)">Dica Prática</span>
+      <span class="chip" style="background:var(--curio)">Curiosidade</span>
+      <span class="chip" style="background:var(--mito)">Mito ou Verdade</span>
+      <span class="chip" style="background:var(--causo)">Causo de Recepção</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="phase">FASE <b>03</b> · PÚBLICO</div>
+  <div class="inner reveal">
+    <div class="kick">Para quem</div>
+    <h2>O público gira a cada semana</h2>
+    <div class="grid">
+      <div class="card"><b>Produtor</b><span>Umidade na recepção, perdas, o que vaza no bolso.</span></div>
+      <div class="card"><b>Cooperativa / Armazém</b><span>Operação, desconto transparente, conservação.</span></div>
+      <div class="card"><b>Cerealista / Trading</b><span>Estocagem, qualidade, risco do lote.</span></div>
+      <div class="card"><b>Indústria</b><span>Planejamento de recebimento, certificação.</span></div>
+      <div class="card"><b>Sementes</b><span>Umidade de semente, vigor, guarda criteriosa.</span></div>
+      <div class="card"><b>Revenda</b><span>Serviço, calibração, assistência preventiva.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide ringsec">
+  <div class="phase">FASE <b>04</b> · O ANO</div>
+  <div class="inner reveal">
+    <div class="kick" style="text-align:center">O ano inteiro</div>
+    <h2 style="text-align:center">52 semanas, uma por grão</h2>
+    <div class="ringbox"><svg id="ring" viewBox="0 0 640 640" aria-hidden="true"></svg></div>
+    <div class="ringlegend">
+      <span class="lg"><i style="background:var(--e1)"></i>Recepção da soja</span>
+      <span class="lg"><i style="background:var(--e2)"></i>Milho de verão</span>
+      <span class="lg"><i style="background:var(--e3)"></i>Safrinha e segurança</span>
+      <span class="lg"><i style="background:var(--e4)"></i>Entressafra e certificação</span>
+      <span class="lg"><i style="background:var(--e5)"></i>Fechamento</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="phase">FASE <b>05</b> · OS CARDS</div>
+  <div class="inner reveal" style="text-align:center">
+    <div class="kick" style="text-align:center">Um de cada vez</div>
+    <h2 style="text-align:center">52 cards, semana a semana</h2>
+    <div class="viewer">
+      <div class="vmeta" id="vmeta"></div>
+      <div class="vcard" id="vcard"></div>
+      <div class="vnav">
+        <button class="vbtn" id="vprev" aria-label="Anterior">&#8592;</button>
+        <div class="vcount" id="vcount"></div>
+        <button class="vbtn" id="vnext" aria-label="Próximo">&#8594;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="phase">FASE <b>06</b> · AS PEÇAS</div>
+  <div class="inner reveal">
+    <div class="kick">Tudo pronto</div>
+    <h2>As peças do projeto</h2>
+    <div class="links">
+      <a class="link" href="https://claude.ai/artifact/QA5pAPaY4pwomW99Eo96Ap" target="_blank" rel="noopener"><b>Banco de ideias</b><span>As 52 pautas pelo calendário agrícola.</span></a>
+      <a class="link" href="https://claude.ai/artifact/5Fdimx9fSKpUwrSUs7gMx2" target="_blank" rel="noopener"><b>Simulação dos cards</b><span>Todos renderizados, com filtros.</span></a>
+      <a class="link" href="https://claude.ai/artifact/4oyg9ckuJcND2Kh7soA6tJ" target="_blank" rel="noopener"><b>Calculadoras</b><span>Umidade, quebra, cubagem, base seca.</span></a>
+      <a class="link" href="https://claude.ai/artifact/Sxm6Rf11AwTdM4NNTqzxZW" target="_blank" rel="noopener"><b>Gerador de card</b><span>Digita e baixa o card pronto.</span></a>
+      <a class="link" href="https://claude.ai/artifact/WLEXPqLSrLATatNtQx5Une" target="_blank" rel="noopener"><b>Vídeo da marca</b><span>Logo animado com grãos e circuito.</span></a>
+      <a class="link" href="https://docs.google.com/spreadsheets/d/1kmH7Ay9xFoUdFKxEMYzy2i-sfi0F3XrWQFffgSeG8Go/edit" target="_blank" rel="noopener"><b>Planilha de controle</b><span>O tracker das 52 semanas.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="slide cta">
+  <div class="phase">FASE <b>07</b> · FECHO</div>
+  <div class="inner reveal">
+    <div class="kick">Networking Armazenagem</div>
+    <h2>Um post por semana. O ano inteiro.</h2>
+    <div class="line"></div>
+    <p class="lead" style="margin:0 auto">Dado, segurança, boas práticas e um toque de bom humor. Com fonte fechada e no tom de quem vive o armazém.</p>
+  </div>
+</section>
+
+<script>
+  var g=document.getElementById('grains');
+  for(var i=0;i<18;i++){var d=document.createElement('div');d.className='grain';var corn=i%2===0;var s=7+Math.random()*6;
+    d.style.left=(6+Math.random()*88)+'%';d.style.width=s+'px';d.style.height=(corn?s*1.4:s)+'px';
+    d.style.background=corn?'var(--corn)':'var(--soy)';d.style.borderRadius=corn?'40% 40% 50% 50%':'50%';d.style.opacity=.9;
+    d.style.animationDuration=(2.6+Math.random()*2.4)+'s';d.style.animationDelay=(-Math.random()*4)+'s';g.appendChild(d);}
+
+  var SVGNS='http://www.w3.org/2000/svg';
+  var cx=320,cy=320,Rk=250,Rr=200,Rlab=292,Rmed=66;
+  var ET=['var(--e1)','var(--e2)','var(--e3)','var(--e4)','var(--e5)'];
+  var MONTH_ET={1:0,2:0,3:0,4:1,5:1,6:2,7:2,8:2,9:3,10:3,11:3,12:4};
+  var MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  var WPM=[5,4,4,5,4,4,5,4,4,5,4,4];
+  var RUB=['Dado','Dica','Mito','Curio','Dica','Dica','Dado','Dica','Causo','Dica','Mito','Dado','Causo','Dica','Curio','Dado','Mito','Dica','Dica','Dado','Curio','Causo','Dica','Curio','Mito','Dado','Dica','Curio','Dica','Causo','Dica','Dado','Dica','Mito','Causo','Dica','Dado','Curio','Mito','Dado','Dica','Curio','Causo','Dica','Dica','Dica','Dado','Mito','Dado','Curio','Mito','Causo'];
+  var RC={Dado:'var(--dado)',Dica:'var(--dica)',Curio:'var(--curio)',Mito:'var(--mito)',Causo:'var(--causo)'};
+  var wkMonth=[];WPM.forEach(function(n,mi){for(var k=0;k<n;k++)wkMonth.push(mi+1);});
+  function pol(r,deg){var a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  function mk(t,at){var e=document.createElementNS(SVGNS,t);for(var k in at)e.setAttribute(k,at[k]);return e;}
+  var ring=document.getElementById('ring');
+  [Rr,Rk].forEach(function(rr){ring.appendChild(mk('circle',{cx:cx,cy:cy,r:rr,fill:'none',stroke:'rgba(255,255,255,.06)','stroke-width':1}));});
+  var cum=0;WPM.forEach(function(n,mi){var mid=cum+n/2;var deg=-90+mid*(360/52)-(360/52)/2;var p=pol(Rlab,deg);
+    var t=mk('text',{x:p[0],y:p[1]+5,fill:'var(--muted)','font-size':14,'letter-spacing':2,'text-anchor':'middle','font-family':'ui-monospace,monospace'});t.textContent=MONTHS[mi];ring.appendChild(t);cum+=n;});
+  for(var i=0;i<52;i++){var deg=-90+i*(360/52);
+    var rp=pol(Rr,deg);var dot=mk('circle',{cx:rp[0],cy:rp[1],r:5,fill:RC[RUB[i]],class:'rdot'});dot.style.transitionDelay=(i*26)+'ms';ring.appendChild(dot);
+    var kp=pol(Rk,deg);var col=ET[MONTH_ET[wkMonth[i]]];
+    var kg=mk('g',{transform:'translate('+kp[0].toFixed(1)+' '+kp[1].toFixed(1)+') rotate('+(deg+90).toFixed(1)+')',class:'kernel'});kg.style.transitionDelay=(i*26)+'ms';
+    kg.appendChild(mk('path',{d:'M0 -11 C 6 -11 6 11 0 11 C -6 11 -6 -11 0 -11 Z',fill:col,stroke:'rgba(7,25,15,.5)','stroke-width':1}));ring.appendChild(kg);}
+  ring.appendChild(mk('circle',{cx:cx,cy:cy,r:Rmed,fill:'#09200f'}));
+  ring.appendChild(mk('circle',{cx:cx,cy:cy,r:Rmed,fill:'none',stroke:'rgba(255,255,255,.10)','stroke-width':1}));
+  var pts='';for(var x=-Rmed+12;x<Rmed-11;x+=4){pts+=(cx+x).toFixed(1)+' '+(cy+8*Math.sin(x/11)-2).toFixed(1)+' ';}
+  ring.appendChild(mk('polyline',{points:pts,fill:'none',stroke:'var(--ac)','stroke-width':2,opacity:.8}));
+  var yl=mk('text',{x:cx,y:cy+26,fill:'#eaf3ec','font-size':30,'text-anchor':'middle','font-family':'Georgia,serif'});yl.textContent='2027';ring.appendChild(yl);
+
+  var SELO={Dado:['DADO DA SEMANA','#43c05a'],Dica:['DICA PRÁTICA','#5bc8f7'],Curio:['CURIOSIDADE','#28c6a8'],Mito:['MITO OU VERDADE','#ffd36b'],Causo:['CAUSO DE RECEPÇÃO','#ff9e5e']};
+  var PUBF={Produtor:'Produtor',Coop:'Cooperativa/Armazém',Cereal:'Cerealista/Trading',Ind:'Indústria',Sem:'Sementes',Rev:'Revenda'};
+  var CARDS=[
+   [1,'Produtor','Dado','15% da safra se perde','Produtor: 15% da sua safra pode sumir na cadeia. Começa na recepção, com umidade e impureza.','Conab, 2023'],
+   [2,'Coop','Dica','Água na carga','Armazém: 1 ponto de umidade a mais em 30 t é quase 345 kg de quebra. Meça cada carga na moega.','Calculadora Networking'],
+   [3,'Cereal','Mito','Soja a 14% é segura?','Cerealista: pra girar rápido, 14% serve. Pra estocar e esperar preço, 12 a 13% protege o lote.',''],
+   [4,'Ind','Curio','O grão respira no silo','Indústria: grão é vivo, respira e esquenta. Receber úmido é comprar problema de qualidade.',''],
+   [5,'Sem','Dica','Umidade da semente','Sementes: semente pede umidade mais baixa e cuidado dobrado. Germinação não perdoa secagem errada.',''],
+   [6,'Rev','Dica','Secar demais é prejuízo','Revenda: ajude o cliente a parar no ponto certo. Cada ponto a menos é peso doado.',''],
+   [7,'Produtor','Dado','Armazenagem = +50% das perdas','Produtor: metade da perda está no armazém, não na lavoura. É onde dá pra recuperar margem.','Revisão pós-colheita'],
+   [8,'Coop','Dica','Desconto no recebimento','Armazém: umidade e impureza viram desconto. Mostre a conta transparente e ganhe confiança.','Calculadora Networking'],
+   [9,'Cereal','Causo','A fila que estragou o lote','Cerealista: caminhão úmido parado aquece rápido. A fila também é risco de qualidade.',''],
+   [10,'Ind','Dica','Aeração: quando ligar','Indústria: a regra é o diferencial de temperatura. Ar certo conserva, ar errado umedece.',''],
+   [11,'Sem','Mito','Ventilar de dia é melhor?','Sementes: depende da umidade do ar. Pra semente, a janela certa preserva o vigor.',''],
+   [12,'Rev','Dado','BR arma 15% na fazenda, EUA 66%','Revenda: pouca armazenagem na porteira é oportunidade de negócio em estrutura e medição.','Conab / Mapa'],
+   [13,'Produtor','Causo','O ponto quente que ninguém viu','Produtor: a termometria pega o foco antes do nariz. Quem monitora, dorme tranquilo.',''],
+   [14,'Coop','Dica','Trocar de grão sem contaminar','Armazém: resíduo no elevador vira problema no próximo produto. Limpe entre lotes.',''],
+   [15,'Cereal','Curio','O milho entra mais quente','Cerealista: milho chega quente à moega, e isso muda o plano de conservação e o risco.',''],
+   [16,'Ind','Dado','Déficit acima de 120 mi t','Indústria: a capacidade cobre só ~64% da safra. Planejar recebimento vira vantagem competitiva.','Conab'],
+   [17,'Sem','Mito','Milho aguenta mais que soja?','Sementes: só bem seco e frio. Semente de milho exige guarda ainda mais criteriosa.',''],
+   [18,'Rev','Dica','Base úmida x base seca','Revenda: domine a conversão pra explicar laudo e secagem ao cliente sem errar.','Calculadora Networking'],
+   [19,'Produtor','Dica','Amostragem representativa','Produtor: amostra ruim gera classificação ruim. Cale em vários pontos e componha certo.','Conab / MAPA'],
+   [20,'Coop','Dado','Safra passou de 350 mi t','Armazém: safra recorde, mesmo gargalo. Quem opera melhor, gira mais.','Conab, 2025/26'],
+   [21,'Cereal','Curio','Café também mede umidade','Cerealista: café pede 11 a 12%. Fora disso, perde ponto de torra e valor na negociação.',''],
+   [22,'Ind','Causo','O medidor descalibrado caro','Indústria: 0,5% de erro em milhares de toneladas vira muito dinheiro. Calibração se paga.',''],
+   [23,'Sem','Dica','Silo pronto pra guardar meses','Sementes: safrinha e semente ficam estocadas mais tempo. Prepare aeração e termometria.',''],
+   [24,'Rev','Curio','Umidade do fardo de algodão','Revenda: o ramo do algodão abre mercado de medição além do grão.',''],
+   [25,'Produtor','Mito','Grão frio não estraga?','Produtor: frio ajuda, mas a migração de umidade forma foco no topo. Verdadeiro ou falso?',''],
+   [26,'Coop','Dado','36,7 mi t perdidas num ano','Armazém: é 15% de arroz, milho, soja e trigo. Cada melhoria de operação devolve margem.','Conab, 2020'],
+   [27,'Cereal','Dica','Aeração no ar frio da noite','Cerealista: o inverno abre janela de ar frio e seco. Resfrie a massa e segure a qualidade.',''],
+   [28,'Ind','Curio','Por que o silo sua','Indústria: sol no telhado, ar quente sobe e condensa. Daí a umidade no topo da massa.',''],
+   [29,'Sem','Dica','Rotina de termometria','Sementes: o que olhar e quando agir. Monitorar é mais barato que perder um lote nobre.',''],
+   [30,'Rev','Causo','O ninho no canto do silo','Revenda: foco de praga começa pequeno. Assistência preventiva vale mais que corretiva.',''],
+   [31,'Produtor','Dica','Expurgo bem feito','Produtor: dosagem, vedação e tempo certos. Fosfina mal feita não mata a praga e arrisca gente.','NR-33'],
+   [32,'Coop','Dado','Silo é espaço confinado','Armazém: soterramento em 20 a 30 s. 394 mortes em silos entre 2021 e 2025. Procedimento salva vida.','SIT / Min. do Trabalho'],
+   [33,'Cereal','Dica','Poeira de grão explode','Cerealista: pó em suspensão mais uma faísca é explosão. Controlar o pó é segurança e patrimônio.','NR-33'],
+   [34,'Ind','Mito','Expurgo é só abrir a pastilha?','Indústria: não. Sem vedação e tempo, não funciona e vira risco grave.',''],
+   [35,'Sem','Causo','A entrada que quase foi tragédia','Sementes: entrar no silo pra desobstruir é onde mais se morre. Segurança é inegociável.','SIT'],
+   [36,'Rev','Dica','Limpeza antes da nova safra','Revenda: silo limpo é praga a menos. Entressafra é hora de manutenção e venda de peça.',''],
+   [37,'Produtor','Dado','ABNT NBR 15000','Produtor: a norma de boas práticas define projeto e operação do armazém na fazenda.','ABNT NBR 15000'],
+   [38,'Coop','Curio','O Falling Number do trigo','Armazém: teste só do trigo mede panificação. Qualidade começa na guarda, não no moinho.',''],
+   [39,'Cereal','Mito','Fazenda não precisa de regra?','Cerealista: a IN MAPA 29/2011 classifica até unidade de fazenda. Conformidade abre mercado.','IN MAPA 29/2011'],
+   [40,'Ind','Dado','Certificar unidade: o SNCUA','Indústria: o selo de conformidade abre mercado e dá segurança ao comprador.','Lei 9.973/2000'],
+   [41,'Sem','Dica','Calibrar balança e medidor','Sementes: medição errada é dinheiro errado o ano todo. Antes da safra, confira tudo.','Portaria Inmetro 47/2022'],
+   [42,'Rev','Curio','O PH do trigo','Revenda: peso hectolitro é o número que o moinho olha. Bom papo técnico com o cliente.',''],
+   [43,'Produtor','Causo','O lote descontado sem laudo','Produtor: sem laudo claro, desconto vira briga. Transparência na recepção evita atrito.',''],
+   [44,'Coop','Dica','Preparar a moega pra safra','Armazém: caladores, peneiras e balança revisados antes do primeiro caminhão.','IN MAPA 11/2007'],
+   [45,'Cereal','Dica','Treinar a equipe de recepção','Cerealista: no pico não dá tempo de ensinar. Treine a equipe antes do aperto.',''],
+   [46,'Ind','Dica','Quanto cabe no silo','Indústria: diâmetro, altura e peso específico definem a capacidade. Planeje antes de encher.','Calculadora Networking'],
+   [47,'Sem','Dado','Medir na recepção, não depois','Sementes: 1 ponto de umidade em 30 t é ~345 kg de quebra. O que não se mede, se paga.','Cálculo técnico'],
+   [48,'Rev','Mito','Medidor novo não precisa verificar?','Revenda: precisa. A verificação do Inmetro vale pra novo e usado, e é serviço seu.','Portaria Inmetro 47/2022'],
+   [49,'Produtor','Dado','O que o grupo mais salvou','Produtor: retrospectiva dos posts mais guardados e o que mudaram na rotina.',''],
+   [50,'Coop','Curio','História da armazenagem a granel','Armazém: da sacaria dos anos 60 ao silo com termometria. Como chegamos aqui.',''],
+   [51,'Cereal','Mito','Quiz de fim de ano','Cerealista: cinco perguntas de pós-colheita. Quem acerta mais leva a fama do ano.',''],
+   [52,'Ind','Causo','O melhor causo de 2027','Indústria: mande o seu causo de recepção. O melhor a gente premia e publica.','']
+  ];
+  var mctx=document.createElement('canvas').getContext('2d');
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function wrap(text,font,maxW){mctx.font=font;var ws=text.split(' '),ls=[],cur='';for(var i=0;i<ws.length;i++){var t=cur?cur+' '+ws[i]:ws[i];if(mctx.measureText(t).width>maxW&&cur){ls.push(cur);cur=ws[i];}else cur=t;}if(cur)ls.push(cur);return ls;}
+  function buildCard(c){
+    var rub=c[2],selo=SELO[rub][0],ac=SELO[rub][1],tit=c[3],corpo=c[4],fonte=c[5];
+    var W=1080,H=1350,M=96,maxW=W-2*M;
+    var tl=wrap(tit.toUpperCase(),'800 86px system-ui',maxW),cl=wrap(corpo,'400 40px system-ui',maxW);
+    var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial">';
+    s+='<defs><linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2718"/><stop offset="1" stop-color="#1c5235"/></linearGradient></defs>';
+    s+='<rect width="'+W+'" height="'+H+'" fill="url(#bgC)"/>';
+    var sw=selo.length*18+70;
+    s+='<rect x="'+M+'" y="110" rx="28" width="'+sw+'" height="56" fill="'+ac+'"/>';
+    s+='<text x="'+(M+35)+'" y="148" font-size="26" font-weight="800" letter-spacing="3" fill="#0b2718">'+esc(selo)+'</text>';
+    var ty=300;for(var i=0;i<tl.length;i++)s+='<text x="'+M+'" y="'+(ty+i*92)+'" font-size="86" font-weight="800" fill="#fff">'+esc(tl[i])+'</text>';
+    var at=ty+tl.length*92+10;s+='<rect x="'+M+'" y="'+at+'" width="90" height="6" rx="3" fill="'+ac+'"/>';
+    var cyy=at+74;for(var j=0;j<cl.length;j++)s+='<text x="'+M+'" y="'+(cyy+j*56)+'" font-size="40" fill="#cfe3d6">'+esc(cl[j])+'</text>';
+    s+='<text x="'+M+'" y="1274" font-size="28" font-weight="800" letter-spacing="4" fill="#fff">NETWORKING ARMAZENAGEM</text>';
+    if(fonte)s+='<text x="'+M+'" y="1304" font-size="20" fill="#8fb59c">'+esc(fonte)+'</text>';
+    return s+'</svg>';
+  }
+  var vi=0;
+  function showCard(){
+    var c=CARDS[vi];
+    document.getElementById('vcard').innerHTML=buildCard(c);
+    document.getElementById('vmeta').innerHTML='Semana '+c[0]+' · <b>'+PUBF[c[1]]+'</b> · '+SELO[c[2]][0];
+    document.getElementById('vcount').textContent=(vi+1)+' / 52';
+  }
+  document.getElementById('vprev').addEventListener('click',function(){vi=(vi-1+52)%52;showCard();});
+  document.getElementById('vnext').addEventListener('click',function(){vi=(vi+1)%52;showCard();});
+  showCard();
+
+  var slides=document.querySelectorAll('.slide'),dots=document.getElementById('dots');
+  slides.forEach(function(s,i){var b=document.createElement('button');b.className='dot';b.addEventListener('click',function(){s.scrollIntoView();});dots.appendChild(b);});
+  var dEls=dots.querySelectorAll('.dot');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');var i=[].indexOf.call(slides,e.target);dEls.forEach(function(d,j){d.classList.toggle('on',j===i);});}});},{threshold:.5});
+  slides.forEach(function(s){io.observe(s);});
+  function cur(){for(var i=0;i<slides.length;i++){var r=slides[i].getBoundingClientRect();if(r.top>=-5&&r.top<window.innerHeight/2)return i;}return 0;}
+  document.addEventListener('keydown',function(e){
+    if(e.target.classList&&e.target.classList.contains('vbtn'))return;
+    var i=cur();
+    if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();if(i<slides.length-1)slides[i+1].scrollIntoView();}
+    if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(i>0)slides[i-1].scrollIntoView();}
+  });
+</script>
+</body>
+</html>
